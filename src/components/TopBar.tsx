@@ -59,10 +59,10 @@ function ZoomControl() {
         <ChevronDown size={12} className="text-muted" />
       </button>
       <Popover anchor={ref} open={open} onClose={() => setOpen(false)} placement="bottom-end" className="w-[220px]">
-        <MenuItem hint={`${MOD}+`} onClick={() => s.zoomBy(1.25)}>
+        <MenuItem hint={`${MOD}+`} onClick={() => s.zoomBy(1.12)}>
           Zoom in
         </MenuItem>
-        <MenuItem hint={`${MOD}−`} onClick={() => s.zoomBy(0.8)}>
+        <MenuItem hint={`${MOD}−`} onClick={() => s.zoomBy(1 / 1.12)}>
           Zoom out
         </MenuItem>
         <MenuItem hint="⇧1" onClick={run(() => s.zoomToFit())}>

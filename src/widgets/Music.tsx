@@ -19,6 +19,7 @@ import {
 import { getExtPlayback, isExtensionEnv, sendExtControl } from '../lib/extMusic'
 import { fetchLyrics, type LyricsData } from '../lib/lyrics'
 import { extractCoverPalette, type CoverPalette } from '../lib/color'
+import { hasIndicScript, toHinglish } from '../lib/translit'
 import art from '../assets/album-art.jpg'
 
 interface Track {
@@ -75,6 +76,10 @@ function Music({ data, width, height, update, preview }: WidgetProps) {
   const [lyricsLoading, setLyricsLoading] = useState(false)
   const [palette, setPalette] = useState<CoverPalette | null>(null)
   const musicStyle = useStore((s) => s.settings.musicStyle ?? 'classic')
+  const globalBlur = useStore((s) => s.settings.musicBlur !== false)
+  const globalGlow = useStore((s) => s.settings.coverGlow !== false)
+  const globalTranslit = useStore((s) => !!s.settings.lyricsTranslit)
+  const hinglish = data.hinglish !== undefined ? !!data.hinglish : globalTranslit
   const activeLineRef = useRef<HTMLButtonElement>(null)
 
   const provider: Provider = data.provider === 'spotify' ? 'spotify' : 'yt'
@@ -378,10 +383,12 @@ function Music({ data, width, height, update, preview }: WidgetProps) {
       ? 'min-h-0 flex-1 aspect-square max-w-full mx-auto'
       : 'size-[72px]'
 
-  const showGlow = data.coverGlow !== false
+  const showGlow = globalGlow && data.coverGlow !== false
   const isVinyl = musicStyle === 'vinyl'
+  const isMinimal = musicStyle === 'minimal'
+  const isPoster = musicStyle === 'poster'
 
-  const artEl = isVinyl ? (
+  const artEl = isMinimal ? null : isVinyl ? (
     <div className={cn('relative shrink-0 aspect-square', coverClass)}>
       {!preview && showGlow && (
         <div
@@ -487,20 +494,25 @@ function Music({ data, width, height, update, preview }: WidgetProps) {
     )
   }
 
-  const bgLayer = !preview && t.imageUrl ? (
+  const bgLayer = !preview && t.imageUrl && (globalBlur || isPoster) ? (
     <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[#141416]">
       <img
         src={t.imageUrl}
         alt=""
         aria-hidden
-        className="size-full scale-125 object-cover opacity-60 blur-2xl saturate-150 transition-opacity duration-500"
+        className={cn(
+          'size-full object-cover transition-opacity duration-500',
+          isPoster ? 'scale-105 opacity-75 blur-[2px] saturate-110' : 'scale-125 opacity-60 blur-2xl saturate-150',
+        )}
       />
       <div
         className="absolute inset-0"
         style={{
-          backgroundImage: palette
-            ? `radial-gradient(circle at 30% 15%, ${palette.tint}, transparent 65%), linear-gradient(180deg, rgba(12,12,14,0.48) 0%, rgba(12,12,14,0.68) 55%, rgba(12,12,14,0.86) 100%)`
-            : 'linear-gradient(180deg, rgba(12,12,14,0.48) 0%, rgba(12,12,14,0.68) 55%, rgba(12,12,14,0.86) 100%)',
+          backgroundImage: isPoster
+            ? 'linear-gradient(180deg, rgba(12,12,14,0.22) 0%, rgba(12,12,14,0.62) 55%, rgba(12,12,14,0.92) 100%)'
+            : palette
+              ? `radial-gradient(circle at 30% 15%, ${palette.tint}, transparent 65%), linear-gradient(180deg, rgba(12,12,14,0.48) 0%, rgba(12,12,14,0.68) 55%, rgba(12,12,14,0.86) 100%)`
+              : 'linear-gradient(180deg, rgba(12,12,14,0.48) 0%, rgba(12,12,14,0.68) 55%, rgba(12,12,14,0.86) 100%)',
         }}
       />
     </div>
@@ -610,14 +622,30 @@ function Music({ data, width, height, update, preview }: WidgetProps) {
         </div>
       )}
 
-      <div className={cn('flex gap-3', card ? 'min-h-0 flex-1 flex-col' : 'items-center')}>
-        {artEl}
-        <div className={cn('flex min-w-0 items-start justify-between gap-2', !card && 'flex-1')}>
+      <div className={cn('flex gap-3', card && !isMinimal && !isPoster ? 'min-h-0 flex-1 flex-col' : 'items-center', isPoster && !showLyrics && 'mt-auto')}>
+        {!isPoster && artEl}
+        <div className={cn('flex min-w-0 items-start justify-between gap-2', (!card || isMinimal || isPoster) && 'flex-1')}>
           <div className="min-w-0">
-            <div className="truncate text-[14px] font-medium tracking-tight text-fg">{t.title}</div>
+            <div className={cn('truncate font-medium tracking-tight text-fg', isMinimal ? 'text-[17px]' : 'text-[14px]')}>{t.title}</div>
             <div className="mt-0.5 truncate font-mono text-[11px] text-fg-2/80">{t.artist}</div>
           </div>
-          <div className="flex shrink-0 items-center gap-1 pt-0.5">{badgeEl}</div>
+          <div className="flex shrink-0 items-center gap-1.5 pt-0.5">
+            {showLyrics && lyrics && lyrics.lines.some((l) => hasIndicScript(l.text)) && (
+              <button
+                type="button"
+                data-nodrag
+                title="Toggle Hinglish / Romanized lyrics"
+                onClick={() => update({ hinglish: !hinglish })}
+                className={cn(
+                  'rounded-[4px] border px-1.5 py-0.5 font-mono text-[9.5px] transition-colors',
+                  hinglish ? 'border-coral/60 bg-coral/20 text-fg' : 'border-white/20 text-fg-2/80 hover:border-white/40 hover:text-fg',
+                )}
+              >
+                {hinglish ? 'Hinglish' : 'Aa'}
+              </button>
+            )}
+            {badgeEl}
+          </div>
         </div>
       </div>
 
@@ -679,20 +707,20 @@ function Music({ data, width, height, update, preview }: WidgetProps) {
                               className="relative inline-block transition-transform duration-150"
                               style={{ transform: singing ? 'translateY(-1px)' : undefined }}
                             >
-                              <span className="text-fg/35">{w.text}</span>
+                              <span className="text-fg/35">{hinglish ? toHinglish(w.text) : w.text}</span>
                               <span
                                 aria-hidden
                                 className="pointer-events-none absolute inset-0 text-fg"
                                 style={{ maskImage: mask, WebkitMaskImage: mask }}
                               >
-                                {w.text}
+                                {hinglish ? toHinglish(w.text) : w.text}
                               </span>
                             </span>
                           )
                         })}
                       </span>
                     ) : (
-                      line.text
+                      hinglish ? toHinglish(line.text) : line.text
                     )}
                   </button>
                 )
@@ -704,7 +732,7 @@ function Music({ data, width, height, update, preview }: WidgetProps) {
         </div>
       )}
 
-      <div className={cn(card ? 'pt-2.5' : !showLyrics && 'mt-auto pt-2.5')}>
+      <div className={cn(card && !isMinimal && !isPoster ? 'pt-2.5' : !showLyrics && !isPoster ? 'mt-auto pt-2.5' : 'pt-2.5')}>
         {seekBarEl}
         <div className="tnum mt-0.5 flex justify-between font-mono text-[10px] text-fg-2/65">
           <span>{fmt(pos)}</span>

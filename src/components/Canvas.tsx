@@ -62,7 +62,8 @@ export default function Canvas() {
       if (e.ctrlKey || e.metaKey) {
         const r = el.getBoundingClientRect()
         const unit = e.deltaMode === 1 ? 16 : 1
-        const k = Math.exp(-e.deltaY * unit * 0.008)
+        const step = Math.max(-0.2, Math.min(0.2, -e.deltaY * unit * 0.0018))
+        const k = Math.exp(step)
         s.zoomByAt(k, e.clientX - r.left, e.clientY - r.top, true)
         return
       }
@@ -235,7 +236,9 @@ export default function Canvas() {
         style={{ transform: `translate3d(${vp.x}px, ${vp.y}px, 0) scale(${vp.zoom})`, transition: ease }}
       >
         {/* world origin marker */}
-        <div className="pointer-events-none absolute -left-[3px] -top-[3px] size-[6px] rounded-full border border-faint/50" />
+        {settings.showOrigin !== false && (
+          <div className="pointer-events-none absolute -left-[3px] -top-[3px] size-[6px] rounded-full border border-faint/50" />
+        )}
         {widgets.map((w) => (
           <WidgetFrame key={w.id} id={w.id} index={chromeIndex.get(w.id) ?? 0} />
         ))}

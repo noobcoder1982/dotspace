@@ -27,7 +27,7 @@ export function snapRect(r: Rect, others: Rect[], zoom: number, bypass = false):
   }
   const guides: Guide[] = []
   if (!showGuides) return { x, y, guides }
-  const th = 5 / zoom
+  const th = Math.min(8, 5 / zoom)
 
   const axis = (k: 'x' | 'y') => {
     const size = k === 'x' ? r.w : r.h
@@ -145,7 +145,7 @@ export function startResize(e: React.PointerEvent, id: string, dir: Dir) {
   const zoom = activeViewport(s).zoom
   const { snap, grid, guides: showGuides } = s.settings
   const others = active(s).widgets.filter((x2) => x2.id !== id).map(rectOf)
-  const th = 6 / zoom
+  const th = Math.min(8, 5 / zoom)
   const sx = e.clientX
   const sy = e.clientY
   const r0 = { x: w.x, y: w.y, w: w.w, h: w.h }

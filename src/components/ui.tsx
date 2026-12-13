@@ -157,7 +157,7 @@ export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boo
       onClick={() => onChange(!on)}
       className={cn('relative h-[16px] w-[28px] shrink-0 rounded-full transition-colors', on ? 'bg-coral' : 'bg-line-strong')}
     >
-      <span className={cn('absolute top-[2px] size-3 rounded-full bg-fg transition-transform duration-150', on ? 'translate-x-[14px]' : 'translate-x-[2px]')} />
+      <span className={cn('absolute left-0 top-[2px] size-3 rounded-full bg-white shadow-sm transition-transform duration-150', on ? 'translate-x-[14px]' : 'translate-x-[2px]')} />
     </button>
   )
 }

@@ -192,8 +192,13 @@ export const useStore = create<State>()((set, get) => {
       bgPattern: 'dots',
       dotSize: 1,
       gridThickness: 1,
+      showOrigin: true,
       musicStyle: 'classic',
+      musicBlur: true,
+      coverGlow: true,
+      lyricsTranslit: false,
       layoutMode: 'semi',
+      showFixLayout: false,
       profileName: 'Ava Chen',
     },
 

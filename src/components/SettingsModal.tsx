@@ -8,7 +8,7 @@ import { checkForUpdates, CURRENT_VERSION, type UpdateCheckResult } from '../lib
 import { pickImage } from '../lib/image'
 import { cn } from '../lib/util'
 
-type Tab = 'Appearance' | 'Music' | 'Canvas' | 'Data'
+type Tab = 'Appearance' | 'Music' | 'Canvas' | 'Layout' | 'Data'
 
 const ACCENTS = [
   { name: 'Coral', hex: '#dc7a63' },
@@ -46,11 +46,11 @@ export default function SettingsModal() {
 
   const Row = ({ title, desc, children }: { title: string; desc: string; children: React.ReactNode }) => (
     <div className="flex items-center justify-between gap-6 border-b border-line py-3.5 last:border-0">
-      <div>
-        <div className="text-[13px] text-fg">{title}</div>
-        <div className="mt-0.5 text-[11.5px] text-muted">{desc}</div>
+      <div className="min-w-0">
+        <div className="text-[13px] font-medium text-fg">{title}</div>
+        <div className="mt-0.5 text-[11.5px] leading-snug text-muted">{desc}</div>
       </div>
-      {children}
+      <div className="shrink-0">{children}</div>
     </div>
   )
 
@@ -60,24 +60,27 @@ export default function SettingsModal() {
   const dotSize = settings.dotSize ?? 1
   const gridThickness = settings.gridThickness ?? 1
   const bgBlur = settings.bgBlur ?? 0
+  const layoutMode: LayoutMode = settings.layoutMode ?? 'semi'
 
   return (
-    <Modal onClose={close} label="Settings" className="flex h-[min(540px,88vh)] w-[min(760px,94vw)]">
-      <div className="w-[180px] shrink-0 border-r border-line p-2">
+    <Modal onClose={close} label="Settings" className="flex h-[min(560px,88vh)] w-[min(780px,94vw)]">
+      <div className="flex w-[184px] shrink-0 flex-col border-r border-line p-2.5">
         <div className="px-2.5 pb-3 pt-2 text-[14px] font-medium">Settings</div>
-        {(['Appearance', 'Music', 'Canvas', 'Data'] as Tab[]).map((t) => (
-          <button
-            key={t}
-            onClick={() => setTab(t)}
-            className={cn(
-              'flex h-8 w-full items-center rounded-[4px] px-2.5 text-[12.5px]',
-              tab === t ? 'bg-raised text-fg' : 'text-muted hover:bg-surface hover:text-fg',
-            )}
-          >
-            {t}
-          </button>
-        ))}
-        <div className="label mt-6 px-2.5 !text-[9.5px] !text-faint">v{CURRENT_VERSION} · extension</div>
+        <div className="space-y-0.5">
+          {(['Appearance', 'Music', 'Canvas', 'Layout', 'Data'] as Tab[]).map((t) => (
+            <button
+              key={t}
+              onClick={() => setTab(t)}
+              className={cn(
+                'flex h-8 w-full items-center rounded-[5px] px-2.5 text-[12.5px] transition-colors',
+                tab === t ? 'bg-raised font-medium text-fg' : 'text-muted hover:bg-surface hover:text-fg',
+              )}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+        <div className="label mt-auto px-2.5 pb-1 !text-[9.5px] !text-faint">v{CURRENT_VERSION} · extension</div>
       </div>
       <div className="relative flex min-w-0 flex-1 flex-col">
         <button aria-label="Close" onClick={close} className="absolute right-3 top-3 grid size-8 place-items-center rounded text-muted hover:bg-hover hover:text-fg">
@@ -182,8 +185,89 @@ export default function SettingsModal() {
                   </div>
                 </Row>
               )}
+            </>
+          )}
 
-              <Row title="Canvas pattern" desc="Show dots, gridlines, or a clean blank background.">
+          {tab === 'Music' && (
+            <>
+              <p className="mb-3 text-[12px] text-muted">Choose a player style and customize lyrics & cover effects.</p>
+              <div className="mb-4 grid grid-cols-2 gap-2.5">
+                {(
+                  [
+                    { id: 'classic', name: 'Classic', desc: 'Square cover with adaptive ambient blur.' },
+                    { id: 'vinyl', name: 'Vinyl Turntable', desc: 'Spinning grooved disc with animated tonearm.' },
+                    { id: 'minimal', name: 'Minimal Type', desc: 'Clean typography-first layout without cover art.' },
+                    { id: 'poster', name: 'Poster Glass', desc: 'Full-bleed cover backdrop with bottom controls.' },
+                  ] as Array<{ id: MusicStyle; name: string; desc: string }>
+                ).map((opt) => {
+                  const activeStyle = (settings.musicStyle ?? 'classic') === opt.id
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => s.setSettings({ musicStyle: opt.id })}
+                      className={cn(
+                        'flex flex-col rounded-[8px] border p-2.5 text-left transition-colors',
+                        activeStyle ? 'border-coral/70 bg-coral-soft' : 'border-line bg-surface/50 hover:border-line-strong',
+                      )}
+                    >
+                      <div className="mb-2.5 grid h-16 w-full place-items-center rounded-[5px] border border-line bg-canvas">
+                        {opt.id === 'classic' && (
+                          <div className="size-10 rounded-[4px] border border-white/15 bg-gradient-to-br from-coral/40 via-raised to-surface shadow" />
+                        )}
+                        {opt.id === 'vinyl' && (
+                          <div className="relative grid size-11 place-items-center rounded-full border border-white/15 bg-[#121214] shadow">
+                            <div className="size-5 rounded-full border border-white/15 bg-coral/45" />
+                            <div className="absolute size-1 rounded-full bg-bg" />
+                          </div>
+                        )}
+                        {opt.id === 'minimal' && (
+                          <div className="flex w-20 flex-col gap-1.5">
+                            <div className="h-2 w-14 rounded-full bg-fg/70" />
+                            <div className="h-1.5 w-10 rounded-full bg-muted/50" />
+                            <div className="mt-1 h-1 w-full rounded-full bg-coral/70" />
+                          </div>
+                        )}
+                        {opt.id === 'poster' && (
+                          <div className="relative h-11 w-16 overflow-hidden rounded-[4px] border border-white/15 bg-gradient-to-b from-coral/45 to-[#121214]">
+                            <div className="absolute inset-x-1.5 bottom-1.5 h-2 rounded-full bg-white/75" />
+                          </div>
+                        )}
+                      </div>
+                      <div className="text-[12.5px] font-medium text-fg">{opt.name}</div>
+                      <div className="mt-0.5 text-[11px] leading-snug text-muted">{opt.desc}</div>
+                    </button>
+                  )
+                })}
+              </div>
+
+              <Row title="Ambient cover backdrop" desc="Render a darkened blurred version of the album art behind the widget.">
+                <Toggle
+                  on={settings.musicBlur !== false}
+                  onChange={(v) => s.setSettings({ musicBlur: v })}
+                  label="Ambient cover backdrop"
+                />
+              </Row>
+              <Row title="Album cover glow" desc="Soft color-matched halo behind the album art while playing.">
+                <Toggle
+                  on={settings.coverGlow !== false}
+                  onChange={(v) => s.setSettings({ coverGlow: v })}
+                  label="Album cover glow"
+                />
+              </Row>
+              <Row title="Romanized / Hinglish lyrics" desc="Automatically transliterate Hindi & Punjabi lyrics into Latin script.">
+                <Toggle
+                  on={!!settings.lyricsTranslit}
+                  onChange={(v) => s.setSettings({ lyricsTranslit: v })}
+                  label="Romanized / Hinglish lyrics"
+                />
+              </Row>
+            </>
+          )}
+
+          {tab === 'Canvas' && (
+            <>
+              <Row title="Canvas pattern" desc="Choose dots, gridlines, or a clean blank background.">
                 <div className="flex gap-1">
                   {(
                     [
@@ -241,64 +325,24 @@ export default function SettingsModal() {
                   </div>
                 </Row>
               )}
+
+              <Row title="World origin marker" desc="Show the subtle (0, 0) anchor dot on the canvas.">
+                <Toggle
+                  on={settings.showOrigin !== false}
+                  onChange={(v) => s.setSettings({ showOrigin: v })}
+                  label="World origin marker"
+                />
+              </Row>
             </>
           )}
 
-          {tab === 'Music' && (
+          {tab === 'Layout' && (
             <>
-              <p className="mb-3 text-[12px] text-muted">Choose the visual style for the Now Playing widget.</p>
-              <div className="grid grid-cols-2 gap-3">
-                {(
-                  [
-                    {
-                      id: 'classic',
-                      name: 'Classic',
-                      desc: 'Full-bleed square cover with adaptive ambient blur.',
-                    },
-                    {
-                      id: 'vinyl',
-                      name: 'Vinyl Turntable',
-                      desc: 'Spinning grooved vinyl disc with animated tonearm.',
-                    },
-                  ] as Array<{ id: MusicStyle; name: string; desc: string }>
-                ).map((opt) => {
-                  const activeStyle = (settings.musicStyle ?? 'classic') === opt.id
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => s.setSettings({ musicStyle: opt.id })}
-                      className={cn(
-                        'flex flex-col rounded-[8px] border p-3 text-left transition-colors',
-                        activeStyle ? 'border-coral/70 bg-coral-soft' : 'border-line bg-surface/50 hover:border-line-strong',
-                      )}
-                    >
-                      <div className="mb-3 grid h-24 w-full place-items-center rounded-[6px] border border-line bg-canvas">
-                        {opt.id === 'classic' ? (
-                          <div className="size-14 rounded-[5px] border border-white/15 bg-gradient-to-br from-coral/40 via-raised to-surface shadow-md" />
-                        ) : (
-                          <div className="relative grid size-16 place-items-center rounded-full border border-white/15 bg-[#121214] shadow-md">
-                            <div className="size-7 rounded-full border border-white/15 bg-coral/45" />
-                            <div className="absolute size-1.5 rounded-full bg-bg" />
-                            <div className="absolute right-1 top-1 h-7 w-1 origin-top rotate-[24deg] rounded-full bg-fg-2/70" />
-                          </div>
-                        )}
-                      </div>
-                      <div className="text-[13px] font-medium text-fg">{opt.name}</div>
-                      <div className="mt-0.5 text-[11px] leading-snug text-muted">{opt.desc}</div>
-                    </button>
-                  )
-                })}
-              </div>
-            </>
-          )}
-
-          {tab === 'Canvas' && (
-            <>
-              <Row title="Layout mode" desc="Assisted shows a Fix layout button after edits; Auto Grid always reflows into a grid.">
+              <Row title="Layout mode" desc="Free lets you place anywhere; Assisted tracks edits; Auto Grid always packs into a grid.">
                 <div className="flex gap-1">
                   {(
                     [
+                      { id: 'free', label: 'Free' },
                       { id: 'semi', label: 'Assisted' },
                       { id: 'auto', label: 'Auto Grid' },
                     ] as Array<{ id: LayoutMode; label: string }>
@@ -308,7 +352,7 @@ export default function SettingsModal() {
                       onClick={() => s.setSettings({ layoutMode: m.id })}
                       className={cn(
                         'h-7 rounded-[4px] border px-2.5 text-[11px] transition-colors',
-                        (settings.layoutMode ?? 'semi') === m.id ? 'border-coral/60 bg-coral-soft text-fg' : 'border-line text-muted hover:text-fg',
+                        layoutMode === m.id ? 'border-coral/60 bg-coral-soft text-fg' : 'border-line text-muted hover:text-fg',
                       )}
                     >
                       {m.label}
@@ -316,9 +360,28 @@ export default function SettingsModal() {
                   ))}
                 </div>
               </Row>
+
+              <Row title="Show “Fix layout” button" desc="Display a bottom-left Fix layout pill after editing in Assisted mode.">
+                <Toggle
+                  on={!!settings.showFixLayout}
+                  onChange={(v) => s.setSettings({ showFixLayout: v })}
+                  label="Show Fix layout button"
+                />
+              </Row>
+
+              <Row title="Align widgets now" desc="Pack all widgets on this workspace into a clean 24px grid.">
+                <button
+                  onClick={() => s.fixLayout()}
+                  className="h-7 rounded-[4px] border border-line-strong px-3 text-[11.5px] text-fg-2 hover:text-fg"
+                >
+                  Fix layout
+                </button>
+              </Row>
+
               <Row title="Snap to grid" desc="Align positions and sizes to the grid. Hold Alt to bypass.">
                 <Toggle on={settings.snap} onChange={(v) => s.setSettings({ snap: v })} label="Snap to grid" />
               </Row>
+
               <Row title="Grid size" desc="Snapping increment in canvas pixels.">
                 <div className="flex gap-1">
                   {[4, 8, 16, 24].map((g) => (
@@ -335,6 +398,7 @@ export default function SettingsModal() {
                   ))}
                 </div>
               </Row>
+
               <Row title="Alignment guides" desc="Show guides when edges or centres line up.">
                 <Toggle on={settings.guides} onChange={(v) => s.setSettings({ guides: v })} label="Alignment guides" />
               </Row>

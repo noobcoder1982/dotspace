@@ -46,8 +46,8 @@ export function useShortcuts() {
           if (k === 'y') return s.redo(), true
           if (k === 'd') return s.duplicate(), true
           if (k === 'a') return s.select(s.workspaces[s.activeId].widgets.map((w) => w.id)), true
-          if (e.key === '=' || e.key === '+') return s.zoomBy(1.25), true
-          if (e.key === '-' || e.key === '_') return s.zoomBy(0.8), true
+          if (e.key === '=' || e.key === '+') return s.zoomBy(1.12), true
+          if (e.key === '-' || e.key === '_') return s.zoomBy(1 / 1.12), true
           if (e.key === '0') return s.zoomTo(1), true
           return false
         })()

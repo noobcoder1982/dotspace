@@ -55,8 +55,8 @@ export interface Guide {
 export type FontPreset = 'windows' | 'geist' | 'inter' | 'mono'
 export type ThemeMode = 'dark' | 'light'
 export type GridPattern = 'dots' | 'grid' | 'none'
-export type MusicStyle = 'classic' | 'vinyl'
-export type LayoutMode = 'auto' | 'semi'
+export type MusicStyle = 'classic' | 'vinyl' | 'minimal' | 'poster'
+export type LayoutMode = 'free' | 'semi' | 'auto'
 
 export interface Settings {
   snap: boolean
@@ -70,8 +70,13 @@ export interface Settings {
   bgPattern?: GridPattern
   dotSize?: number
   gridThickness?: number
+  showOrigin?: boolean
   musicStyle?: MusicStyle
+  musicBlur?: boolean
+  coverGlow?: boolean
+  lyricsTranslit?: boolean
   layoutMode?: LayoutMode
+  showFixLayout?: boolean
   profileName?: string
 }
 

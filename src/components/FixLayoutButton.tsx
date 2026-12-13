@@ -4,13 +4,14 @@ import { cn } from '../lib/util'
 
 export default function FixLayoutButton() {
   const mode = useStore((s) => s.settings.layoutMode ?? 'semi')
+  const enabled = useStore((s) => !!s.settings.showFixLayout)
   const dirty = useStore((s) => s.layoutDirty)
-  const visible = mode === 'semi' && dirty
+  const visible = enabled && mode === 'semi' && dirty
 
   return (
     <div
       className={cn(
-        'fixed left-[76px] top-1/2 z-40 -translate-y-1/2 transition-all duration-300 ease-[cubic-bezier(0.22,1.25,0.36,1)]',
+        'fixed bottom-5 left-[76px] z-40 transition-all duration-300 ease-[cubic-bezier(0.22,1.25,0.36,1)]',
         visible ? 'translate-x-0 opacity-100' : 'pointer-events-none -translate-x-5 opacity-0',
       )}
     >
