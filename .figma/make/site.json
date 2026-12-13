@@ -1,0 +1,10 @@
+{
+  "description": "Arrange live productivity, development, calendar, and monitoring widgets on a customizable canvas to create a focused workspace for work, study, and everyday tasks.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

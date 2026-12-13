@@ -1,0 +1,51 @@
+{
+  "manifest_version": 3,
+  "name": "DOTSPACE",
+  "version": "1.0.28",
+  "description": "Spatial widget workspace for your new tab with live YouTube Music & BitChord sync.",
+  "icons": {
+    "48": "favicon.png",
+    "128": "favicon.png"
+  },
+  "action": {
+    "default_title": "Open DOTSPACE",
+    "default_icon": {
+      "32": "favicon.png",
+      "48": "favicon.png"
+    }
+  },
+  "background": {
+    "scripts": ["ext-background.js"]
+  },
+  "chrome_url_overrides": {
+    "newtab": "index.html"
+  },
+  "permissions": ["tabs", "declarativeNetRequest"],
+  "host_permissions": [
+    "https://music.youtube.com/*",
+    "https://www.youtube.com/*",
+    "https://www.youtube-nocookie.com/*",
+    "https://bitchord.in/*",
+    "https://bitchord-8bw.pages.dev/*",
+    "https://lrclib.net/*",
+    "https://suggestqueries.google.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://music.youtube.com/*",
+        "https://www.youtube.com/*",
+        "https://bitchord.in/*",
+        "https://bitchord-8bw.pages.dev/*"
+      ],
+      "run_at": "document_idle",
+      "js": ["yt-music-content.js"]
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "dotspace@local.extension",
+      "strict_min_version": "128.0"
+    }
+  }
+}
