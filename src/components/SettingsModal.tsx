@@ -4,6 +4,7 @@ import { useStore, active } from '../store'
 import { Modal, Toggle } from './ui'
 import type { FontPreset, GridPattern, LayoutMode, MusicStyle, ThemeMode } from '../types'
 import { clearAll } from '../lib/persist'
+import { checkForUpdates, CURRENT_VERSION, type UpdateCheckResult } from '../lib/updates'
 import { pickImage } from '../lib/image'
 import { cn } from '../lib/util'
 
@@ -21,6 +22,8 @@ const ACCENTS = [
 export default function SettingsModal() {
   const [tab, setTab] = useState<Tab>('Appearance')
   const [confirm, setConfirm] = useState(false)
+  const [checkingUpdate, setCheckingUpdate] = useState(false)
+  const [updateResult, setUpdateResult] = useState<UpdateCheckResult | 'error' | null>(null)
   const settings = useStore((s) => s.settings)
   const wsName = useStore((s) => active(s).name)
   const s = useStore.getState()
@@ -74,7 +77,7 @@ export default function SettingsModal() {
             {t}
           </button>
         ))}
-        <div className="label mt-6 px-2.5 !text-[9.5px] !text-faint">v1.0.27 · extension</div>
+        <div className="label mt-6 px-2.5 !text-[9.5px] !text-faint">v{CURRENT_VERSION} · extension</div>
       </div>
       <div className="relative flex min-w-0 flex-1 flex-col">
         <button aria-label="Close" onClick={close} className="absolute right-3 top-3 grid size-8 place-items-center rounded text-muted hover:bg-hover hover:text-fg">
@@ -340,6 +343,41 @@ export default function SettingsModal() {
 
           {tab === 'Data' && (
             <>
+              <Row title="Updates" desc="Firefox auto-updates via GitHub; check for new releases here.">
+                <div className="flex items-center gap-2">
+                  {updateResult && updateResult !== 'error' && (
+                    updateResult.hasUpdate ? (
+                      <a
+                        href={updateResult.releaseUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="font-mono text-[11px] text-coral underline underline-offset-2"
+                      >
+                        v{updateResult.latestVersion} available
+                      </a>
+                    ) : (
+                      <span className="font-mono text-[11px] text-ok">Up to date</span>
+                    )
+                  )}
+                  {updateResult === 'error' && <span className="font-mono text-[11px] text-muted">No release yet</span>}
+                  <button
+                    disabled={checkingUpdate}
+                    onClick={async () => {
+                      setCheckingUpdate(true)
+                      try {
+                        setUpdateResult(await checkForUpdates())
+                      } catch {
+                        setUpdateResult('error')
+                      } finally {
+                        setCheckingUpdate(false)
+                      }
+                    }}
+                    className="h-7 rounded-[4px] border border-line-strong px-2.5 text-[11.5px] text-fg-2 hover:text-fg disabled:opacity-50"
+                  >
+                    {checkingUpdate ? 'Checking…' : 'Check'}
+                  </button>
+                </div>
+              </Row>
               <Row title="Storage" desc="Layouts, widget settings and notes are stored locally in IndexedDB.">
                 <span className="font-mono text-[11px] text-ok">local</span>
               </Row>

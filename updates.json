@@ -1,0 +1,12 @@
+{
+  "addons": {
+    "dotspace@local.extension": {
+      "updates": [
+        {
+          "version": "1.0.29",
+          "update_link": "https://github.com/noobcoder1982/dotspace/releases/download/v1.0.29/dotspace-1.0.29.xpi"
+        }
+      ]
+    }
+  }
+}

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "DOTSPACE",
-  "version": "1.0.28",
+  "version": "1.0.29",
   "description": "Spatial widget workspace for your new tab with live YouTube Music & BitChord sync.",
   "icons": {
     "48": "favicon.png",
@@ -28,7 +28,8 @@
     "https://bitchord.in/*",
     "https://bitchord-8bw.pages.dev/*",
     "https://lrclib.net/*",
-    "https://suggestqueries.google.com/*"
+    "https://suggestqueries.google.com/*",
+    "https://api.github.com/*"
   ],
   "content_scripts": [
     {
@@ -45,7 +46,8 @@
   "browser_specific_settings": {
     "gecko": {
       "id": "dotspace@local.extension",
-      "strict_min_version": "128.0"
+      "strict_min_version": "128.0",
+      "update_url": "https://raw.githubusercontent.com/noobcoder1982/dotspace/main/updates.json"
     }
   }
 }

@@ -1,0 +1,87 @@
+name: Release Extensions
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version tag without v (e.g. 1.0.29)'
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install & build
+        run: |
+          npm ci
+          npm run build
+
+      - name: Resolve version
+        id: ver
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          if [ -n "${{ inputs.version }}" ]; then TAG="${{ inputs.version }}"; fi
+          echo "version=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Package Firefox (.xpi), Edge (.zip), and Safari (.zip)
+        run: |
+          VER="${{ steps.ver.outputs.version }}"
+
+          # Firefox XPI (unsigned)
+          (cd dist && zip -r "../dotspace-${VER}.xpi" . -x ".gitattributes")
+
+          # Edge MV3 bundle
+          cp -r dist dist-edge
+          node -e '
+            const fs = require("fs");
+            const m = JSON.parse(fs.readFileSync("dist-edge/manifest.json", "utf8"));
+            m.background = { service_worker: "ext-background.js" };
+            delete m.browser_specific_settings;
+            fs.writeFileSync("dist-edge/manifest.json", JSON.stringify(m, null, 2));
+          '
+          (cd dist-edge && zip -r "../dotspace-edge-${VER}.zip" . -x ".gitattributes")
+
+          # Safari MV3 bundle
+          cp -r dist dist-safari
+          node -e '
+            const fs = require("fs");
+            const m = JSON.parse(fs.readFileSync("dist-safari/manifest.json", "utf8"));
+            m.background = { scripts: ["ext-background.js"], persistent: false };
+            delete m.browser_specific_settings;
+            fs.writeFileSync("dist-safari/manifest.json", JSON.stringify(m, null, 2));
+          '
+          (cd dist-safari && zip -r "../dotspace-safari-${VER}.zip" . -x ".gitattributes")
+
+      - name: Optional AMO signing (when AMO_JWT_ISSUER & AMO_JWT_SECRET are set)
+        if: env.AMO_JWT_ISSUER != '' && env.AMO_JWT_SECRET != ''
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          VER="${{ steps.ver.outputs.version }}"
+          npx --yes web-ext sign --source-dir dist --artifacts-dir signed-out --channel unlisted --api-key "$AMO_JWT_ISSUER" --api-secret "$AMO_JWT_SECRET"
+          SIGNED=$(ls signed-out/*.xpi | head -n 1)
+          if [ -n "$SIGNED" ]; then cp "$SIGNED" "dotspace-${VER}.xpi"; fi
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.ver.outputs.version }}
+          files: |
+            dotspace-${{ steps.ver.outputs.version }}.xpi
+            dotspace-edge-${{ steps.ver.outputs.version }}.zip
+            dotspace-safari-${{ steps.ver.outputs.version }}.zip
+          generate_release_notes: true
