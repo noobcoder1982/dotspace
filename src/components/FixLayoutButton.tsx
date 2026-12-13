@@ -5,13 +5,15 @@ import { cn } from '../lib/util'
 export default function FixLayoutButton() {
   const mode = useStore((s) => s.settings.layoutMode ?? 'semi')
   const enabled = useStore((s) => !!s.settings.showFixLayout)
+  const dockStyle = useStore((s) => s.settings.dockStyle ?? 'pill')
   const dirty = useStore((s) => s.layoutDirty)
   const visible = enabled && mode === 'semi' && dirty
 
   return (
     <div
       className={cn(
-        'fixed bottom-5 left-[76px] z-40 transition-all duration-300 ease-[cubic-bezier(0.22,1.25,0.36,1)]',
+        'fixed bottom-5 z-40 transition-all duration-300 ease-[cubic-bezier(0.22,1.25,0.36,1)]',
+        dockStyle === 'sidebar' ? 'left-[92px]' : 'left-[76px]',
         visible ? 'translate-x-0 opacity-100' : 'pointer-events-none -translate-x-5 opacity-0',
       )}
     >

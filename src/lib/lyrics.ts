@@ -25,7 +25,8 @@ function parseClock(m: string, s: string, frac?: string): number {
 function buildEvenWords(text: string, start: number, end: number): LyricWord[] {
   const tokens = text.split(/\s+/).filter(Boolean)
   if (!tokens.length) return []
-  const dur = Math.max(0.6, end - start)
+  // Finish sweeping across words at 82% of the line window so the final word completes before the next line starts
+  const dur = Math.max(0.45, (end - start) * 0.82)
   const totalChars = tokens.reduce((acc, w) => acc + Math.max(1, w.length), 0)
   let cursor = start
   return tokens.map((w) => {

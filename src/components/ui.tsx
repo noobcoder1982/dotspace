@@ -170,19 +170,31 @@ export function GitHubIcon({ size = 18 }: { size?: number }) {
   )
 }
 
-export function Logo({ size = 22 }: { size?: number }) {
+export function Logo({ size = 22, animate = false }: { size?: number; animate?: boolean }) {
   return (
     <svg width={size} height={size} viewBox="0 0 22 22" aria-hidden className="text-fg">
       {[0, 1, 2].flatMap((r) =>
-        [0, 1, 2].map((c) => (
-          <circle
-            key={`${r}${c}`}
-            cx={4 + c * 7}
-            cy={4 + r * 7}
-            r={r === 2 && c === 2 ? 3 : 1.6}
-            fill={r === 2 && c === 2 ? 'var(--color-coral)' : 'currentColor'}
-          />
-        )),
+        [0, 1, 2].map((c) => {
+          const isAccent = r === 2 && c === 2
+          const delay = `${((r * 3 + c) * 1.37) % 7}s`
+          return (
+            <circle
+              key={`${r}${c}`}
+              cx={4 + c * 7}
+              cy={4 + r * 7}
+              r={isAccent ? 3 : 1.6}
+              fill={isAccent ? 'var(--color-coral)' : 'currentColor'}
+              style={
+                animate
+                  ? {
+                      transformOrigin: `${4 + c * 7}px ${4 + r * 7}px`,
+                      animation: `dot-twinkle 7.5s ease-in-out ${delay} infinite`,
+                    }
+                  : undefined
+              }
+            />
+          )
+        }),
       )}
     </svg>
   )

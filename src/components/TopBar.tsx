@@ -20,9 +20,9 @@ function SyncStatus() {
   return (
     <div
       title="Layouts are saved locally in IndexedDB"
-      className="flex h-8 items-center gap-2 rounded-[6px] border border-line bg-surface/90 px-2.5 font-mono text-[10.5px] text-muted backdrop-blur"
+      className="tnum flex h-8 w-[166px] items-center justify-center gap-2 whitespace-nowrap rounded-[6px] border border-line bg-surface/90 px-2.5 font-mono text-[10.5px] text-muted backdrop-blur"
     >
-      <span className="relative grid size-2 place-items-center">
+      <span className="relative grid size-2 shrink-0 place-items-center">
         <span
           className={cn(
             'size-1.5 rounded-full transition-colors duration-300',
@@ -30,7 +30,7 @@ function SyncStatus() {
           )}
         />
       </span>
-      {status === 'saving' ? 'Saving…' : last ? `Saved locally · ${relTime(last)}` : 'Saved locally'}
+      <span className="truncate">{status === 'saving' ? 'Saving…' : last ? `Saved · ${relTime(last)}` : 'Saved locally'}</span>
     </div>
   )
 }
@@ -299,9 +299,18 @@ export default function TopBar() {
             }}
           />
         </Popover>
-        <div className="hidden h-9 items-center gap-2 rounded-[6px] border border-line bg-surface/90 px-3 backdrop-blur md:flex">
-          <Logo size={15} />
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-fg-2">DOTSPACE</span>
+        <div className="group/brand hidden h-9 cursor-default items-center gap-2 rounded-[6px] border border-line bg-surface/90 px-3 backdrop-blur transition-colors hover:border-line-strong md:flex">
+          <Logo size={15} animate />
+          <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-fg-2 transition-colors group-hover/brand:text-fg">
+            D
+            <span className="inline-block transition-transform duration-500 ease-[cubic-bezier(0.22,1.25,0.36,1)] group-hover/brand:rotate-180">
+              O
+            </span>
+            T
+            <span className="inline-block transition-[letter-spacing,transform] duration-300 group-hover/brand:tracking-[0.26em]">
+              SPACE
+            </span>
+          </span>
         </div>
       </div>
 

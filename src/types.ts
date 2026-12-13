@@ -57,6 +57,7 @@ export type ThemeMode = 'dark' | 'light'
 export type GridPattern = 'dots' | 'grid' | 'none'
 export type MusicStyle = 'classic' | 'vinyl' | 'minimal' | 'poster'
 export type LayoutMode = 'free' | 'semi' | 'auto'
+export type DockStyle = 'pill' | 'sidebar'
 
 export interface Settings {
   snap: boolean
@@ -77,6 +78,7 @@ export interface Settings {
   lyricsTranslit?: boolean
   layoutMode?: LayoutMode
   showFixLayout?: boolean
+  dockStyle?: DockStyle
   profileName?: string
 }
 

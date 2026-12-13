@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useStore } from './store'
 import { hydrate } from './lib/persist'
+import { checkForUpdates } from './lib/updates'
 import { useShortcuts } from './lib/shortcuts'
 import Dock from './components/Dock'
 import Canvas from './components/Canvas'
@@ -29,6 +30,13 @@ export default function App() {
           useStore.getState().setModal('tour')
         }
       } catch {}
+      checkForUpdates()
+        .then((res) => {
+          if (res.hasUpdate) {
+            useStore.getState().setUpdateNotice({ version: res.latestVersion, url: res.xpiUrl || res.releaseUrl })
+          }
+        })
+        .catch(() => {})
     })
     document.title = 'DOTSPACE'
   }, [])

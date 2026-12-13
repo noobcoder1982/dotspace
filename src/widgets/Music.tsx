@@ -223,21 +223,22 @@ function Music({ data, width, height, update, preview }: WidgetProps) {
   const repeat: 'off' | 'all' | 'one' = data.repeat ?? 'off'
 
   const slim = height < 200
-  const showLyrics = height >= 420 && !preview
-  const card = height >= 280 && !showLyrics && width < height * 1.15
+  const wideSplit = width >= 540 && height >= 360 && !preview
+  const showLyrics = (height >= 420 || wideSplit) && !preview
+  const card = (height >= 280 || wideSplit) && !showLyrics && width < height * 1.15
   const isEmpty = !preview && !isLive && !(bcTracks && bcTracks.length > 0)
 
   const lyricsSizeSetting = (data.lyricsSize as string | undefined) ?? 'auto'
-  const autoLyricPx = Math.round(Math.min(28, Math.max(14, Math.min(width * 0.045, height * 0.036))))
+  const autoLyricPx = Math.round(Math.min(34, Math.max(16, Math.min(width * 0.048, height * 0.04))))
   const lyricPx =
     lyricsSizeSetting === 'sm'
-      ? 12
+      ? 14
       : lyricsSizeSetting === 'md'
-        ? 15
+        ? 18
         : lyricsSizeSetting === 'lg'
-          ? 19
+          ? 23
           : lyricsSizeSetting === 'xl'
-            ? 24
+            ? 29
             : autoLyricPx
 
   useEffect(() => {
@@ -379,9 +380,11 @@ function Music({ data, width, height, update, preview }: WidgetProps) {
 
   const coverClass = slim
     ? 'size-[48px]'
-    : card
-      ? 'min-h-0 flex-1 aspect-square max-w-full mx-auto'
-      : 'size-[72px]'
+    : wideSplit
+      ? 'w-full max-w-[260px] mx-auto aspect-square'
+      : card
+        ? 'min-h-0 flex-1 aspect-square max-w-full mx-auto'
+        : 'size-[72px]'
 
   const showGlow = globalGlow && data.coverGlow !== false
   const isVinyl = musicStyle === 'vinyl'
@@ -502,7 +505,7 @@ function Music({ data, width, height, update, preview }: WidgetProps) {
         aria-hidden
         className={cn(
           'size-full object-cover transition-opacity duration-500',
-          isPoster ? 'scale-105 opacity-75 blur-[2px] saturate-110' : 'scale-125 opacity-60 blur-2xl saturate-150',
+          isPoster ? 'scale-125 opacity-65 blur-2xl saturate-125' : 'scale-125 opacity-60 blur-2xl saturate-150',
         )}
       />
       <div
@@ -563,6 +566,193 @@ function Music({ data, width, height, update, preview }: WidgetProps) {
               <span>{fmt(pos)}</span>
               <span>-{fmt(Math.max(0, t.dur - pos))}</span>
             </div>
+          </div>
+        </div>
+      </>
+    )
+  }
+
+  const lyricsListEl = showLyrics && (
+    <div
+      data-scroll
+      data-nodrag
+      className={cn(
+        'min-h-0 flex-1 overflow-y-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+        wideSplit ? 'py-8' : 'my-1.5 py-5',
+      )}
+      style={{
+        maskImage: 'linear-gradient(to bottom, transparent 0%, black 16%, black 84%, transparent 100%)',
+        WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 16%, black 84%, transparent 100%)',
+      }}
+    >
+      {lyricsLoading ? (
+        <div className={cn('py-4 font-mono text-[11px] text-fg-2/60', !wideSplit && 'text-center')}>Loading lyrics…</div>
+      ) : lyrics && lyrics.lines.length > 0 ? (
+        <div className={cn(lyricPx >= 20 ? 'space-y-4' : 'space-y-3')}>
+          {lyrics.lines.map((line, i) => {
+            const active = i === activeLyricIdx
+            const dist = activeLyricIdx >= 0 ? Math.abs(i - activeLyricIdx) : Math.min(i, 4)
+            const blurPx = !lyrics.synced || active ? 0 : Math.min(2.8, dist === 1 ? 0.35 : 0.35 + (dist - 1) * 0.65)
+            const lineOpacity = !lyrics.synced ? 0.9 : active ? 1 : Math.max(0.22, 0.84 * Math.pow(0.72, dist - 1))
+            return (
+              <button
+                key={`${i}-${line.time}`}
+                type="button"
+                data-nodrag
+                ref={active ? activeLineRef : undefined}
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={() => {
+                  if (!lyrics.synced) return
+                  setPos(line.time)
+                  if (isLive) sendLiveControl('seek', line.time)
+                }}
+                style={{
+                  fontSize: lyricPx,
+                  filter: blurPx > 0 ? `blur(${blurPx}px)` : undefined,
+                  opacity: lineOpacity,
+                }}
+                className={cn(
+                  'block w-full leading-snug tracking-tight transition-[filter,opacity,transform] duration-300',
+                  wideSplit ? 'text-left' : 'text-center',
+                  lyrics.synced && 'cursor-pointer hover:!opacity-100 hover:![filter:none]',
+                  active ? 'scale-[1.015] font-semibold text-fg' : 'text-fg-2',
+                )}
+              >
+                {active && line.words.length > 0 ? (
+                  <span className={cn('flex flex-wrap gap-x-[0.28em]', !wideSplit && 'justify-center')}>
+                    {line.words.map((w, wi) => {
+                      const span = Math.max(0.08, w.end - w.start)
+                      const wp = Math.max(0, Math.min(1, (pos - w.start) / span))
+                      const sweep = wp * 140 - 20
+                      const lead = (sweep - 22).toFixed(1)
+                      const tail = (sweep + 22).toFixed(1)
+                      const mask = `linear-gradient(90deg, #000 ${lead}%, transparent ${tail}%)`
+                      const singing = wp > 0 && wp < 1
+                      const sung = wp >= 0.45
+                      return (
+                        <span
+                          key={`${wi}-${w.start}`}
+                          className="relative inline-block transition-[transform,filter] duration-200"
+                          style={{
+                            transform: singing ? 'translateY(-1.5px)' : undefined,
+                            textShadow: sung
+                              ? `0 0 18px ${palette?.accentBorder ?? 'rgba(255,255,255,0.55)'}, 0 0 8px rgba(255,255,255,0.32)`
+                              : undefined,
+                          }}
+                        >
+                          <span className="text-fg/40">{hinglish ? toHinglish(w.text) : w.text}</span>
+                          <span
+                            aria-hidden
+                            className="pointer-events-none absolute inset-0 text-fg"
+                            style={{ maskImage: mask, WebkitMaskImage: mask }}
+                          >
+                            {hinglish ? toHinglish(w.text) : w.text}
+                          </span>
+                        </span>
+                      )
+                    })}
+                  </span>
+                ) : hinglish ? (
+                  toHinglish(line.text)
+                ) : (
+                  line.text
+                )}
+              </button>
+            )
+          })}
+        </div>
+      ) : (
+        <div className={cn('py-4 font-mono text-[11px] text-fg-2/60', !wideSplit && 'text-center')}>No lyrics available for this track.</div>
+      )}
+    </div>
+  )
+
+  const controlsBlockEl = (
+    <div className={cn(card && !isMinimal && !isPoster ? 'pt-2.5' : !showLyrics && !isPoster ? 'mt-auto pt-2.5' : 'pt-2.5')}>
+      {seekBarEl}
+      <div className="tnum mt-0.5 flex justify-between font-mono text-[10px] text-fg-2/65">
+        <span>{fmt(pos)}</span>
+        <span>-{fmt(Math.max(0, t.dur - pos))}</span>
+      </div>
+      <div className="mt-1 flex items-center justify-between">
+        <button
+          aria-label="Shuffle"
+          disabled={isLive}
+          onClick={() => update({ shuffle: !data.shuffle })}
+          className={cn(
+            'grid size-7 place-items-center rounded hover:bg-white/10 disabled:opacity-55',
+            data.shuffle ? 'text-coral' : 'text-fg-2/85 hover:text-fg',
+          )}
+        >
+          <Shuffle size={14} />
+        </button>
+        <div className="flex items-center gap-1">
+          <button aria-label="Previous" onClick={prev} className="grid size-8 place-items-center rounded text-fg-2 hover:bg-white/10 hover:text-fg">
+            <SkipBack size={16} fill="currentColor" />
+          </button>
+          <button
+            aria-label={playing ? 'Pause' : 'Play'}
+            onClick={() => (isLive ? sendLiveControl('toggle') : setLocalPlaying(!localPlaying))}
+            style={palette ? { backgroundColor: palette.accent } : undefined}
+            className="grid size-9 place-items-center rounded-full bg-fg text-[#171717] transition-transform hover:scale-[1.04] active:scale-95"
+          >
+            {playing ? <Pause size={15} fill="currentColor" /> : <Play size={15} fill="currentColor" className="ml-0.5" />}
+          </button>
+          <button aria-label="Next" onClick={() => next()} className="grid size-8 place-items-center rounded text-fg-2 hover:bg-white/10 hover:text-fg">
+            <SkipForward size={16} fill="currentColor" />
+          </button>
+        </div>
+        <button
+          aria-label={`Repeat ${repeat}`}
+          disabled={isLive}
+          onClick={cycleRepeat}
+          className={cn(
+            'grid size-7 place-items-center rounded hover:bg-white/10 disabled:opacity-55',
+            repeat !== 'off' ? 'text-coral' : 'text-fg-2/85 hover:text-fg',
+          )}
+        >
+          {repeat === 'one' ? <Repeat1 size={14} /> : <Repeat size={14} />}
+        </button>
+      </div>
+    </div>
+  )
+
+  if (wideSplit) {
+    return (
+      <>
+        {bgLayer}
+        <div className="relative z-10 flex h-full gap-6 text-fg" style={darkFgStyle}>
+          <div className="flex w-[40%] max-w-[320px] shrink-0 flex-col justify-between">
+            <div className="flex min-h-0 flex-1 flex-col justify-center gap-3">
+              {!isPoster && artEl}
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="truncate text-[16px] font-semibold tracking-tight text-fg">{t.title}</div>
+                  <div className="mt-0.5 truncate font-mono text-[11.5px] text-fg-2/80">{t.artist}</div>
+                </div>
+                {badgeEl}
+              </div>
+            </div>
+            {controlsBlockEl}
+          </div>
+          <div className="flex min-w-0 flex-1 flex-col">
+            {lyrics && lyrics.lines.some((l) => hasIndicScript(l.text)) && (
+              <div className="flex justify-end pb-1">
+                <button
+                  type="button"
+                  data-nodrag
+                  title="Toggle Hinglish / Romanized lyrics"
+                  onClick={() => update({ hinglish: !hinglish })}
+                  className={cn(
+                    'rounded-[4px] border px-2 py-0.5 font-mono text-[10px] transition-colors',
+                    hinglish ? 'border-coral/60 bg-coral/20 text-fg' : 'border-white/20 text-fg-2/80 hover:border-white/40 hover:text-fg',
+                  )}
+                >
+                  {hinglish ? 'Hinglish' : 'Aa'}
+                </button>
+              </div>
+            )}
+            {lyricsListEl}
           </div>
         </div>
       </>
@@ -649,136 +839,8 @@ function Music({ data, width, height, update, preview }: WidgetProps) {
         </div>
       </div>
 
-      {showLyrics && (
-        <div
-          data-scroll
-          data-nodrag
-          className="my-1.5 min-h-0 flex-1 overflow-y-auto px-1 py-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          style={{
-            maskImage: 'linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%)',
-            WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%)',
-          }}
-        >
-          {lyricsLoading ? (
-            <div className="py-4 text-center font-mono text-[10.5px] text-faint">Loading lyrics…</div>
-          ) : lyrics && lyrics.lines.length > 0 ? (
-            <div className={cn(lyricPx >= 18 ? 'space-y-3.5' : 'space-y-2.5')}>
-              {lyrics.lines.map((line, i) => {
-                const active = i === activeLyricIdx
-                const dist = activeLyricIdx >= 0 ? Math.abs(i - activeLyricIdx) : Math.min(i, 4)
-                const blurPx = !lyrics.synced || active ? 0 : Math.min(3.2, dist === 1 ? 0.5 : 0.5 + (dist - 1) * 0.75)
-                const lineOpacity = !lyrics.synced ? 0.85 : active ? 1 : Math.max(0.08, 0.72 * Math.pow(0.66, dist - 1))
-                return (
-                  <button
-                    key={`${i}-${line.time}`}
-                    type="button"
-                    data-nodrag
-                    ref={active ? activeLineRef : undefined}
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onClick={() => {
-                      if (!lyrics.synced) return
-                      setPos(line.time)
-                      if (isLive) sendLiveControl('seek', line.time)
-                    }}
-                    style={{
-                      fontSize: lyricPx,
-                      filter: blurPx > 0 ? `blur(${blurPx}px)` : undefined,
-                      opacity: lineOpacity,
-                    }}
-                    className={cn(
-                      'block w-full text-center leading-snug tracking-tight transition-[filter,opacity,transform] duration-300',
-                      lyrics.synced && 'cursor-pointer hover:!opacity-100 hover:![filter:none]',
-                      active ? 'scale-[1.02] font-semibold text-fg' : 'text-fg-2',
-                    )}
-                  >
-                    {active && line.words.length > 0 ? (
-                      <span className="flex flex-wrap justify-center gap-x-[0.28em]">
-                        {line.words.map((w, wi) => {
-                          const span = Math.max(0.08, w.end - w.start)
-                          const wp = Math.max(0, Math.min(1, (pos - w.start) / span))
-                          const sweep = wp * 140 - 20
-                          const lead = (sweep - 20).toFixed(1)
-                          const tail = (sweep + 20).toFixed(1)
-                          const mask = `linear-gradient(90deg, #000 ${lead}%, transparent ${tail}%)`
-                          const singing = wp > 0 && wp < 1
-                          return (
-                            <span
-                              key={`${wi}-${w.start}`}
-                              className="relative inline-block transition-transform duration-150"
-                              style={{ transform: singing ? 'translateY(-1px)' : undefined }}
-                            >
-                              <span className="text-fg/35">{hinglish ? toHinglish(w.text) : w.text}</span>
-                              <span
-                                aria-hidden
-                                className="pointer-events-none absolute inset-0 text-fg"
-                                style={{ maskImage: mask, WebkitMaskImage: mask }}
-                              >
-                                {hinglish ? toHinglish(w.text) : w.text}
-                              </span>
-                            </span>
-                          )
-                        })}
-                      </span>
-                    ) : (
-                      hinglish ? toHinglish(line.text) : line.text
-                    )}
-                  </button>
-                )
-              })}
-            </div>
-          ) : (
-            <div className="py-4 text-center font-mono text-[10.5px] text-faint">No lyrics available for this track.</div>
-          )}
-        </div>
-      )}
-
-      <div className={cn(card && !isMinimal && !isPoster ? 'pt-2.5' : !showLyrics && !isPoster ? 'mt-auto pt-2.5' : 'pt-2.5')}>
-        {seekBarEl}
-        <div className="tnum mt-0.5 flex justify-between font-mono text-[10px] text-fg-2/65">
-          <span>{fmt(pos)}</span>
-          <span>-{fmt(Math.max(0, t.dur - pos))}</span>
-        </div>
-        <div className="mt-1 flex items-center justify-between">
-          <button
-            aria-label="Shuffle"
-            disabled={isLive}
-            onClick={() => update({ shuffle: !data.shuffle })}
-            className={cn(
-              'grid size-7 place-items-center rounded hover:bg-white/10 disabled:opacity-55',
-              data.shuffle ? 'text-coral' : 'text-fg-2/85 hover:text-fg',
-            )}
-          >
-            <Shuffle size={14} />
-          </button>
-          <div className="flex items-center gap-1">
-            <button aria-label="Previous" onClick={prev} className="grid size-8 place-items-center rounded text-fg-2 hover:bg-white/10 hover:text-fg">
-              <SkipBack size={16} fill="currentColor" />
-            </button>
-            <button
-              aria-label={playing ? 'Pause' : 'Play'}
-              onClick={() => (isLive ? sendLiveControl('toggle') : setLocalPlaying(!localPlaying))}
-              style={palette ? { backgroundColor: palette.accent } : undefined}
-              className="grid size-9 place-items-center rounded-full bg-fg text-[#171717] transition-transform hover:scale-[1.04] active:scale-95"
-            >
-              {playing ? <Pause size={15} fill="currentColor" /> : <Play size={15} fill="currentColor" className="ml-0.5" />}
-            </button>
-            <button aria-label="Next" onClick={() => next()} className="grid size-8 place-items-center rounded text-fg-2 hover:bg-white/10 hover:text-fg">
-              <SkipForward size={16} fill="currentColor" />
-            </button>
-          </div>
-          <button
-            aria-label={`Repeat ${repeat}`}
-            disabled={isLive}
-            onClick={cycleRepeat}
-            className={cn(
-              'grid size-7 place-items-center rounded hover:bg-white/10 disabled:opacity-55',
-              repeat !== 'off' ? 'text-coral' : 'text-fg-2/85 hover:text-fg',
-            )}
-          >
-            {repeat === 'one' ? <Repeat1 size={14} /> : <Repeat size={14} />}
-          </button>
-        </div>
-      </div>
+      {lyricsListEl}
+      {controlsBlockEl}
       </div>
     </>
   )

@@ -48,6 +48,8 @@ export interface State {
   lastSaved: number | null
   lastAdded: { id: string; type: WidgetType; name: string; count: number; at: number } | null
   clearLastAdded: () => void
+  updateNotice: { version: string; url: string } | null
+  setUpdateNotice: (u: { version: string; url: string } | null) => void
   layoutDirty: boolean
   setLayoutDirty: (v: boolean) => void
   fixLayout: () => void
@@ -199,6 +201,7 @@ export const useStore = create<State>()((set, get) => {
       lyricsTranslit: false,
       layoutMode: 'semi',
       showFixLayout: false,
+      dockStyle: 'pill',
       profileName: 'Ava Chen',
     },
 
@@ -216,6 +219,8 @@ export const useStore = create<State>()((set, get) => {
     lastSaved: null,
     lastAdded: null,
     clearLastAdded: () => set({ lastAdded: null }),
+    updateNotice: null,
+    setUpdateNotice: (updateNotice) => set({ updateNotice }),
     layoutDirty: false,
     setLayoutDirty: (layoutDirty) => set({ layoutDirty }),
     fixLayout: () => {

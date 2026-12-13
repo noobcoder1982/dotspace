@@ -1,14 +1,14 @@
-import { useState } from 'react'
-import { X } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { CheckCircle2, Download, RefreshCw, Sparkles, X } from 'lucide-react'
 import { useStore, active } from '../store'
 import { Modal, Toggle } from './ui'
-import type { FontPreset, GridPattern, LayoutMode, MusicStyle, ThemeMode } from '../types'
+import type { DockStyle, FontPreset, GridPattern, LayoutMode, MusicStyle, ThemeMode } from '../types'
 import { clearAll } from '../lib/persist'
 import { checkForUpdates, CURRENT_VERSION, type UpdateCheckResult } from '../lib/updates'
 import { pickImage } from '../lib/image'
 import { cn } from '../lib/util'
 
-type Tab = 'Appearance' | 'Music' | 'Canvas' | 'Layout' | 'Data'
+type Tab = 'Appearance' | 'Music' | 'Canvas' | 'Layout' | 'Updates' | 'Data'
 
 const ACCENTS = [
   { name: 'Coral', hex: '#dc7a63' },
@@ -28,6 +28,15 @@ export default function SettingsModal() {
   const wsName = useStore((s) => active(s).name)
   const s = useStore.getState()
   const close = () => s.setModal(null)
+
+  useEffect(() => {
+    if (tab !== 'Updates' || updateResult || checkingUpdate) return
+    setCheckingUpdate(true)
+    checkForUpdates()
+      .then((res) => setUpdateResult(res))
+      .catch(() => setUpdateResult('error'))
+      .finally(() => setCheckingUpdate(false))
+  }, [tab, updateResult, checkingUpdate])
 
   const exportJson = () => {
     const st = useStore.getState()
@@ -67,7 +76,7 @@ export default function SettingsModal() {
       <div className="flex w-[184px] shrink-0 flex-col border-r border-line p-2.5">
         <div className="px-2.5 pb-3 pt-2 text-[14px] font-medium">Settings</div>
         <div className="space-y-0.5">
-          {(['Appearance', 'Music', 'Canvas', 'Layout', 'Data'] as Tab[]).map((t) => (
+          {(['Appearance', 'Music', 'Canvas', 'Layout', 'Updates', 'Data'] as Tab[]).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
@@ -145,6 +154,28 @@ export default function SettingsModal() {
                       )}
                     >
                       {f.label}
+                    </button>
+                  ))}
+                </div>
+              </Row>
+
+              <Row title="Dock style" desc="Switch between the floating pill dock and full-height sidebar.">
+                <div className="flex gap-1">
+                  {(
+                    [
+                      { id: 'pill', label: 'Floating pill' },
+                      { id: 'sidebar', label: 'Sidebar' },
+                    ] as Array<{ id: DockStyle; label: string }>
+                  ).map((d) => (
+                    <button
+                      key={d.id}
+                      onClick={() => s.setSettings({ dockStyle: d.id })}
+                      className={cn(
+                        'h-7 rounded-[4px] border px-2.5 text-[11px] transition-colors',
+                        (settings.dockStyle ?? 'pill') === d.id ? 'border-coral/60 bg-coral-soft text-fg' : 'border-line text-muted hover:text-fg',
+                      )}
+                    >
+                      {d.label}
                     </button>
                   ))}
                 </div>
@@ -405,25 +436,29 @@ export default function SettingsModal() {
             </>
           )}
 
-          {tab === 'Data' && (
+          {tab === 'Updates' && (
             <>
-              <Row title="Updates" desc="Firefox auto-updates via GitHub; check for new releases here.">
-                <div className="flex items-center gap-2">
-                  {updateResult && updateResult !== 'error' && (
-                    updateResult.hasUpdate ? (
-                      <a
-                        href={updateResult.releaseUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="font-mono text-[11px] text-coral underline underline-offset-2"
-                      >
-                        v{updateResult.latestVersion} available
-                      </a>
-                    ) : (
-                      <span className="font-mono text-[11px] text-ok">Up to date</span>
-                    )
-                  )}
-                  {updateResult === 'error' && <span className="font-mono text-[11px] text-muted">No release yet</span>}
+              <div className="mb-4 rounded-[8px] border border-line bg-canvas/70 p-4">
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[14px] font-semibold text-fg">DOTSPACE v{CURRENT_VERSION}</span>
+                      {updateResult && updateResult !== 'error' && (
+                        updateResult.hasUpdate ? (
+                          <span className="rounded-full border border-coral/50 bg-coral-soft px-2 py-0.5 font-mono text-[9.5px] font-medium text-coral">
+                            v{updateResult.latestVersion} available
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 rounded-full border border-ok/40 bg-ok/10 px-2 py-0.5 font-mono text-[9.5px] text-ok">
+                            <CheckCircle2 size={10} /> Up to date
+                          </span>
+                        )
+                      )}
+                    </div>
+                    <p className="mt-1 text-[11.5px] text-muted">
+                      Firefox auto-updates via GitHub Releases (`updates.json`). Click Check to fetch the latest release & patch notes.
+                    </p>
+                  </div>
                   <button
                     disabled={checkingUpdate}
                     onClick={async () => {
@@ -436,12 +471,48 @@ export default function SettingsModal() {
                         setCheckingUpdate(false)
                       }
                     }}
-                    className="h-7 rounded-[4px] border border-line-strong px-2.5 text-[11.5px] text-fg-2 hover:text-fg disabled:opacity-50"
+                    className="flex h-8 shrink-0 items-center gap-1.5 rounded-[5px] border border-line-strong bg-surface px-3 text-[12px] font-medium text-fg transition-colors hover:bg-raised disabled:opacity-50"
                   >
-                    {checkingUpdate ? 'Checking…' : 'Check'}
+                    <RefreshCw size={12} className={cn(checkingUpdate && 'animate-spin')} />
+                    {checkingUpdate ? 'Checking…' : 'Check for updates'}
                   </button>
                 </div>
-              </Row>
+
+                {updateResult && updateResult !== 'error' && updateResult.hasUpdate && (
+                  <div className="mt-3 flex items-center justify-between rounded-[6px] border border-coral/40 bg-coral-soft px-3 py-2.5">
+                    <div className="flex items-center gap-2 text-[12px] text-fg">
+                      <Sparkles size={14} className="text-coral" />
+                      <span>Version <b>{updateResult.latestVersion}</b> is ready to install.</span>
+                    </div>
+                    <a
+                      href={updateResult.xpiUrl || updateResult.releaseUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex h-7 items-center gap-1.5 rounded-[5px] bg-coral px-3 text-[11.5px] font-semibold text-[#1a1210] hover:opacity-90"
+                    >
+                      <Download size={12} /> Install update
+                    </a>
+                  </div>
+                )}
+              </div>
+
+              <div className="label mb-2">Release notes</div>
+              <div className="rounded-[7px] border border-line bg-canvas/50 p-3.5 text-[12px] leading-relaxed text-fg-2">
+                {updateResult && updateResult !== 'error' && updateResult.notes ? (
+                  <pre className="whitespace-pre-wrap font-sans text-[12px] leading-relaxed text-fg-2">{updateResult.notes}</pre>
+                ) : (
+                  <ul className="list-disc space-y-1 pl-4 text-[12px] text-fg-2">
+                    <li><b>Music:</b> Wide Apple-style split lyrics view, lingering word glow, Hinglish transliteration, 4 player styles.</li>
+                    <li><b>Workspace:</b> Floating pill or classic sidebar dock, bottom-left Fix layout toggle, animated DOTSPACE branding.</li>
+                    <li><b>Updater:</b> Dedicated Updates tab with patch notes & Dynamic Island update alerts.</li>
+                  </ul>
+                )}
+              </div>
+            </>
+          )}
+
+          {tab === 'Data' && (
+            <>
               <Row title="Storage" desc="Layouts, widget settings and notes are stored locally in IndexedDB.">
                 <span className="font-mono text-[11px] text-ok">local</span>
               </Row>

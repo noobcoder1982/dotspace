@@ -63,10 +63,12 @@ export default function Dock() {
   const activeId = useStore((s) => s.activeId)
   const present = useStore((s) => active(s).widgets.map((w) => w.type).join(',')).split(',')
   const modal = useStore((s) => s.modal)
+  const dockStyle = useStore((s) => s.settings.dockStyle ?? 'pill')
   const profileName = useStore((s) => s.settings.profileName ?? 'Ava Chen')
   const switcher = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
   const s = useStore.getState()
+  const isPill = dockStyle === 'pill'
 
   const openPinned = (type: WidgetType) => {
     const w = active(useStore.getState()).widgets.find((x) => x.type === type)
@@ -78,10 +80,17 @@ export default function Dock() {
   }
 
   return (
-    <nav className="fixed left-3 top-1/2 z-40 flex max-h-[calc(100vh-24px)] w-[52px] -translate-y-1/2 flex-col items-center rounded-full border border-line-strong bg-surface/90 py-2.5 shadow-[0_16px_42px_-12px_rgba(0,0,0,0.45)] backdrop-blur-md">
+    <nav
+      className={cn(
+        'z-40 flex flex-col items-center border-line-strong transition-all duration-200',
+        isPill
+          ? 'fixed left-3 top-1/2 max-h-[calc(100vh-24px)] w-[52px] -translate-y-1/2 rounded-full border bg-surface/90 py-2.5 shadow-[0_16px_42px_-12px_rgba(0,0,0,0.45)] backdrop-blur-md'
+          : 'relative h-full w-[76px] shrink-0 border-r border-line bg-bg py-4',
+      )}
+    >
       <Tooltip label="DOTSPACE — fit canvas" hint="⇧1">
         <button aria-label="DOTSPACE home" onClick={() => s.zoomToFit()} className="grid size-9 place-items-center rounded-full hover:bg-hover/70">
-          <Logo size={20} />
+          <Logo size={20} animate />
         </button>
       </Tooltip>
       <div className="mt-1.5 flex flex-col items-center gap-0.5">

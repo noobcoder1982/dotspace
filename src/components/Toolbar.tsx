@@ -73,43 +73,43 @@ export default function Toolbar() {
 
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-5 z-40 flex justify-center">
-      <div className="pointer-events-auto flex h-12 items-center gap-0.5 rounded-[8px] border border-line-strong bg-surface/95 p-1.5 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.4)] backdrop-blur">
+      <div className="pointer-events-auto flex h-11 items-center gap-1 rounded-full border border-line-strong bg-surface/95 px-2 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.45)] backdrop-blur-md">
         {TOOLS.map((t, i) => (
           <div key={t.id} className="flex items-center">
-            {i === 2 && <div className="mx-1 h-5 w-px bg-line" />}
+            {i === 2 && <div className="mx-1 h-4 w-px bg-line" />}
             <Tooltip label={t.label} hint={t.key} side="top">
               <button
                 aria-label={t.label}
                 aria-pressed={current === t.id}
                 onClick={() => (t.id === 'image' ? placeImage() : s.setTool(t.id))}
                 className={cn(
-                  'relative grid size-9 place-items-center rounded-[5px] transition-colors duration-150',
-                  current === t.id ? 'bg-raised text-fg' : 'text-muted hover:bg-surface hover:text-fg',
+                  'relative grid size-8 place-items-center rounded-full transition-colors duration-150',
+                  current === t.id ? 'bg-raised text-fg' : 'text-muted hover:bg-hover/70 hover:text-fg',
                 )}
               >
                 {t.icon}
                 <span
                   className={cn(
-                    'absolute bottom-[3px] left-1/2 h-[2px] -translate-x-1/2 rounded-full bg-coral transition-all duration-200',
-                    current === t.id ? 'w-3 opacity-100' : 'w-0 opacity-0',
+                    'absolute bottom-[2px] left-1/2 size-[3px] -translate-x-1/2 rounded-full bg-coral transition-all duration-200',
+                    current === t.id ? 'scale-100 opacity-100' : 'scale-0 opacity-0',
                   )}
                 />
               </button>
             </Tooltip>
           </div>
         ))}
-        <div className="mx-1 h-5 w-px bg-line" />
+        <div className="mx-1 h-4 w-px bg-line" />
         <Tooltip label="Widgets on canvas" hint="L" side="top">
           <button
             ref={layersRef}
             aria-label="Widgets on canvas"
             onClick={() => setLayers(!layers)}
             className={cn(
-              'grid size-9 place-items-center rounded-[5px] transition-colors',
-              layers ? 'bg-raised text-fg' : 'text-muted hover:bg-surface hover:text-fg',
+              'grid size-8 place-items-center rounded-full transition-colors',
+              layers ? 'bg-raised text-fg' : 'text-muted hover:bg-hover/70 hover:text-fg',
             )}
           >
-            <LayoutGrid size={16} />
+            <LayoutGrid size={15} />
           </button>
         </Tooltip>
         <Popover anchor={layersRef} open={layers} onClose={() => setLayers(false)} placement="top">
@@ -120,13 +120,13 @@ export default function Toolbar() {
             aria-label="Open widget library"
             onClick={() => s.setModal('library')}
             className={cn(
-              'ml-1 flex h-9 items-center gap-2 rounded-[5px] pl-2.5 pr-3 text-[12.5px] font-medium transition-colors',
+              'ml-0.5 flex h-8 items-center gap-1.5 rounded-full pl-2.5 pr-3 text-[12px] font-medium transition-all',
               modal === 'library' ? 'bg-coral text-[#1a1210]' : 'bg-coral/90 text-[#1a1210] hover:bg-coral',
             )}
           >
-            <Plus size={15} strokeWidth={2.25} />
+            <Plus size={14} strokeWidth={2.25} />
             Add
-            <Kbd className="!text-[#1a1210]/55">W</Kbd>
+            <Kbd className="!text-[#1a1210]/60">W</Kbd>
           </button>
         </Tooltip>
       </div>

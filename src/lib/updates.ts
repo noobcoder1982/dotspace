@@ -1,10 +1,13 @@
-export const CURRENT_VERSION = '1.0.30'
+export const CURRENT_VERSION = '1.0.31'
 const REPO_RELEASES_API = 'https://api.github.com/repos/noobcoder1982/dotspace/releases/latest'
 
 export interface UpdateCheckResult {
   hasUpdate: boolean
   latestVersion: string
   releaseUrl: string
+  xpiUrl: string | null
+  notes: string
+  publishedAt: string | null
 }
 
 function compareSemver(a: string, b: string): number {
@@ -23,11 +26,21 @@ export async function checkForUpdates(): Promise<UpdateCheckResult> {
     cache: 'no-store',
   })
   if (!res.ok) throw new Error(`GitHub check failed (${res.status})`)
-  const data = (await res.json()) as { tag_name?: string; html_url?: string }
+  const data = (await res.json()) as {
+    tag_name?: string
+    html_url?: string
+    body?: string
+    published_at?: string
+    assets?: Array<{ name?: string; browser_download_url?: string }>
+  }
   const latest = (data.tag_name || CURRENT_VERSION).replace(/^v/i, '')
+  const xpiAsset = data.assets?.find((a) => a.name?.endsWith('.xpi'))
   return {
     hasUpdate: compareSemver(latest, CURRENT_VERSION) > 0,
     latestVersion: latest,
     releaseUrl: data.html_url || 'https://github.com/noobcoder1982/dotspace/releases',
+    xpiUrl: xpiAsset?.browser_download_url ?? null,
+    notes: data.body?.trim() || '',
+    publishedAt: data.published_at ?? null,
   }
 }
