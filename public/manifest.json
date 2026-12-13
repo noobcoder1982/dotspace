@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "DOTSPACE",
-  "version": "1.0.31",
+  "version": "1.0.32",
   "description": "Spatial widget workspace for your new tab with live YouTube Music & BitChord sync.",
   "icons": {
     "48": "favicon.png",
@@ -29,7 +29,9 @@
     "https://bitchord-8bw.pages.dev/*",
     "https://lrclib.net/*",
     "https://suggestqueries.google.com/*",
-    "https://api.github.com/*"
+    "https://api.github.com/*",
+    "https://api.open-meteo.com/*",
+    "https://geocoding-api.open-meteo.com/*"
   ],
   "content_scripts": [
     {

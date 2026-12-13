@@ -27,12 +27,16 @@ Smooth zoom, Figma-style grid snapping, live YouTube Music & BitChord sync with 
   - Multiple workspaces (`Home`, `Personal`, `Business`, `Study`) with local IndexedDB persistence and JSON export.
 - **Now Playing (Music Widget)**
   - Live sync with **YouTube Music** and **BitChord** tabs (play/pause, next/prev, drag-to-seek).
-  - **Classic** (square cover + adaptive ambient glow) and **Vinyl Turntable** (spinning grooved disc + animated tonearm) styles.
-  - Apple Music–style progressive blur & top/bottom fade with **word-by-word gradient wipe lyrics** (`lrclib.net`) and customizable lyrics size.
+  - **Classic**, **Vinyl Turntable**, **Minimal**, and **Poster** styles with adaptive cover color, darkened blurred backdrop, and ambient glow.
+  - Apple Music–style progressive blur & top/bottom fade with **word-by-word gradient wipe lyrics** (`lrclib.net`), wide 2-column split view, and **Aa / Hinglish** transliteration.
 - **YouTube Video Widget**
   - Paste any YouTube URL or automatically carry over playback from a background `youtube.com/watch` tab, complete with an **Up next** drawer.
+- **17 Built-in Widgets**
+  - **Productivity**: Calendar, Tasks, Notes, Pomodoro (focus/break timer + chime), Habit Tracker (streaks & heatmap), Countdown, Bookmarks (quick links + favicons), Calculator & Unit Converter.
+  - **Information**: Clock (greeting & day-progress bar), Weather (live Open-Meteo forecast + 5-day outlook), World Clock (multi-timezone grid).
+  - **Media & Dev/Monitoring**: Now Playing, YouTube Video, Image Frame (photo/GIF pin), Repository (GitHub), Uptime, System.
 - **Customizable Appearance**
-  - **Dark & Light modes**, 6 accent colors, custom wallpaper with adjustable blur, selectable **Dots / Gridlines** patterns with thickness/size sliders, and **Windows / Geist / Inter / Mono** font presets.
+  - **Dark & Light modes**, 6 accent colors, switchable **Floating Pill / Sidebar** dock, custom wallpaper with adjustable blur, selectable **Dots / Gridlines** patterns with thickness/size sliders, and **Windows / Geist / Inter / Mono** font presets.
 - **Predictive Google Search**
   - Top-bar Google search with live autocomplete suggestions and direct URL navigation.
 

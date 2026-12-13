@@ -1,4 +1,4 @@
-export const CURRENT_VERSION = '1.0.31'
+export const CURRENT_VERSION = '1.0.32'
 const REPO_RELEASES_API = 'https://api.github.com/repos/noobcoder1982/dotspace/releases/latest'
 
 export interface UpdateCheckResult {
